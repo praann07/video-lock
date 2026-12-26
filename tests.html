@@ -2,10 +2,31 @@
 <html><head>
 <title>Video Lock tests</title>
 <script>
-  // Stand-in for chrome.dom, which only real extensions get.
+  // Stand-ins for the extension APIs, which only a real extension gets.
   const closedRoots = new WeakMap();
   window.chrome = window.chrome || {};
   chrome.dom = { openOrClosedShadowRoot: el => closedRoots.get(el) || el.shadowRoot };
+  // The background page: content.js only toggles when it says so.
+  const pageListeners = [];
+  chrome.runtime = {
+    id: 'video-lock-test',
+    lastError: undefined,
+    onMessage: { addListener: fn => pageListeners.push(fn) },
+    sendMessage() {}, // this page is the top frame, so it never needs to ask
+  };
+  // The popup's setting, kept in chrome.storage.sync.
+  const storageListeners = [];
+  chrome.storage = {
+    sync: { get: (defaults, done) => setTimeout(() => done({ ...defaults })) },
+    onChanged: { addListener: fn => storageListeners.push(fn) },
+  };
+  // Count rescans: each one looks up the page's videos.
+  let videoLookups = 0;
+  const lookup = Document.prototype.querySelectorAll;
+  Document.prototype.querySelectorAll = function (selector) {
+    if (selector === 'video') videoLookups++;
+    return lookup.call(this, selector);
+  };
 </script>
 <script>document.write(`<script src="video-lock/content.js?${Date.now()}"><\/script>`);</script>
 <style>
@@ -19,6 +40,7 @@
   #track { height: 4px; margin: 8px 16px; background: rgb(255, 255, 255); }
   .captions { position: absolute; left: 0; right: 0; bottom: 90px; text-align: center; }
   @keyframes slide { from { transform: translateY(360px); } to { transform: none; } }
+  @keyframes spin { to { transform: rotate(1turn); } }
 </style></head>
 <body>
 <div id="player">
@@ -49,7 +71,22 @@ function addLayer(id, animation) {
   return el;
 }
 const press = init => window.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
-const toggle = () => press({ altKey: true, shiftKey: true, code: 'KeyV', key: 'V' });
+// What the background page does when the user presses Alt+V. A test page can't
+// make a real key press, and content.js ignores fake ones.
+function deliver(message) {
+  return new Promise(resolve => {
+    let answered = false;
+    for (const fn of pageListeners) fn(message, { id: chrome.runtime.id }, value => { answered = true; resolve(value); });
+    if (!answered) resolve();
+  });
+}
+async function toggle() {
+  const { on } = await deliver({ __videoLock: 'flip' });
+  await deliver({ __videoLock: 'state', on });
+}
+const setShowLine = value => {
+  for (const fn of storageListeners) fn({ showLine: { newValue: value } }, 'sync');
+};
 const move = () => player.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const painted = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -70,8 +107,18 @@ async function leakedFrames(id, ms) {
 }
 
 const tests = [
+  ['a message from the page or an ad frame cannot turn it on', async () => {
+    window.postMessage({ __videoLock: 'toggle' }, '*');
+    await wait(100);
+    return visible('shade');
+  }],
+  ['an Alt+V faked by a page script is ignored', async () => {
+    press({ altKey: true, code: 'KeyV', key: 'v' });
+    await wait(100);
+    return visible('shade');
+  }],
   ['shade already on screen is hidden when lock turns on', async () => {
-    toggle(); await painted();
+    await toggle(); await painted();
     return !visible('shade');
   }],
   ['page still gets mousemove, so the bar can appear', async () => {
@@ -88,6 +135,16 @@ const tests = [
   ['dark background behind the bars is removed', async () =>
     background('bar') === 'none' && background('topbar') === 'none'],
   ['large card without buttons is hidden', async () => !visible('card')],
+  ['hidden layers let clicks through to the video', async () => {
+    const r = player.getBoundingClientRect();
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === player.querySelector('video');
+  }],
+  ['progress line can be hidden from the popup, and the buttons stay', async () => {
+    setShowLine(false); await painted();
+    const hidden = !visible('track') && visible('play');
+    setShowLine(true); await painted();
+    return hidden && visible('track');
+  }],
   ['overlay that gets a button later is shown again, without its shade', async () => {
     const button = document.createElement('button');
     button.id = 'menu';
@@ -106,6 +163,15 @@ const tests = [
     return await leakedFrames('slider', 700) === 0;
   }],
   ['subtitles stay visible', async () => visible('subs')],
+  ['an endless spinner elsewhere on the page does not make it rescan every frame', async () => {
+    const spinner = document.body.appendChild(document.createElement('div'));
+    spinner.style.cssText = 'width:20px;height:20px;background:#000;animation:spin 1s linear infinite';
+    await wait(300);
+    videoLookups = 0;
+    await wait(1000);
+    spinner.remove();
+    return videoLookups <= 4; // the half-second check, not every frame
+  }],
   ['shade inside a closed shadow DOM player is hidden', async () => {
     const host = document.body.appendChild(document.createElement('div'));
     const root = host.attachShadow({ mode: 'closed' });
@@ -120,7 +186,7 @@ const tests = [
     return hidden;
   }],
   ['turning lock off restores the player', async () => {
-    toggle(); await painted();
+    await toggle(); await painted();
     return visible('shade') && visible('card') && background('bar') !== 'none';
   }],
 ];

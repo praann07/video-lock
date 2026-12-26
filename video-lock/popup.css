@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; --accent: #14b8a6; }
+body { width: 300px; margin: 0; padding: 14px 16px; font: 13px/1.4 system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+h1 { font-size: 16px; margin: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 0; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.row p { margin: 2px 0 0; opacity: .7; font-size: 12px; }
+label { cursor: pointer; }
+button { min-width: 74px; padding: 6px 10px; border: 0; border-radius: 6px;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.tip { margin: 8px 0; opacity: .8; }
+kbd { padding: 1px 5px; border-radius: 4px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); font: 11px ui-monospace, monospace; }
+footer { padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); font-size: 12px; opacity: .8; }
+a { color: var(--accent); }
