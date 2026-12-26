@@ -29,7 +29,7 @@ Private by design: no data collection, no analytics, no network requests. The on
 
 Free and open source (MIT). Report a site that doesn't work, or help improve it: https://github.com/praann07/video-lock
 
-Made by Praneeth (github.com/praann07).
+Made by Praneeth: praann07.github.io · github.com/praann07
 
 ## Single purpose
 Video Lock removes visual overlays (dark shades, pop-up cards and optionally the progress line) that video players draw on top of videos, and stops window switching from waking the player, when the user turns it on.
@@ -54,10 +54,7 @@ https://github.com/praann07/video-lock
 ## Images
 - Store icon 128×128: `video-lock/icons/icon-128.png`
 - Small promo tile 440×280: `store/promo-440x280.png`
-- Screenshots 1280×800 (at least 1, up to 5), to take in Chrome with the extension loaded:
-  1. A video page with the lock on and the picture clear, the "Video Lock: ON" note in the corner.
-  2. The same moment with the lock off, showing the shade, for comparison.
-  3. The popup open, showing "Lock this tab" and "Show the progress line".
+- Screenshots 1280×800, in this order: `store/screenshots/1-before.png`, `2-after.png`, `3-progress-line.png`, `4-private.png`. They are rendered from the real extension code running on a demo player in headless Chrome.
 
 ## Package
 Zip the contents of the `video-lock` folder (manifest.json at the top of the zip). Each release on GitHub has this zip attached.

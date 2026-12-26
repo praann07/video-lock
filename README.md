@@ -2,6 +2,8 @@
 
 A small browser extension for Chrome, Edge and Brave that keeps videos clear.
 
+![Video Lock removes the shade over a video and lets you hide the progress line](store/screenshots/3-progress-line.png)
+
 - Removes the dark shade and pop-up cards that players draw over the picture.
 - Stops switching windows or apps from waking the player.
 - Lets you hide the progress line while you watch.
@@ -40,4 +42,4 @@ Run `python -m http.server 8765 --bind 127.0.0.1` in the repository root and ope
 
 ## Author
 
-Made by Praneeth ([@praann07](https://github.com/praann07)). Released under the [MIT License](LICENSE).
+Made by Praneeth: [website](https://praann07.github.io) · [GitHub](https://github.com/praann07). Released under the [MIT License](LICENSE).
