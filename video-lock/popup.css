@@ -1,16 +1,43 @@
-:root { color-scheme: light dark; --accent: #14b8a6; }
-body { width: 300px; margin: 0; padding: 14px 16px; font: 13px/1.4 system-ui, sans-serif; }
-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-h1 { font-size: 16px; margin: 0; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 0; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
-.row p { margin: 2px 0 0; opacity: .7; font-size: 12px; }
-label { cursor: pointer; }
-button { min-width: 74px; padding: 6px 10px; border: 0; border-radius: 6px;
-  background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-button:disabled { opacity: .4; cursor: default; }
-input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
-.tip { margin: 8px 0; opacity: .8; }
-kbd { padding: 1px 5px; border-radius: 4px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); font: 11px ui-monospace, monospace; }
-footer { padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); font-size: 12px; opacity: .8; }
-a { color: var(--accent); }
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
+  --accent: #14b8a6; --accent-strong: #0d9488; --off: #cbd5e1;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b1220; --card: #111a2e; --text: #e2e8f0; --muted: #94a3b8; --line: #1e293b; --off: #334155; }
+}
+* { box-sizing: border-box; }
+body { width: 320px; margin: 0; background: var(--bg); color: var(--text);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; }
+h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.sub { margin: 1px 0 0; color: var(--muted); font-size: 12px; }
+main { display: grid; gap: 8px; padding: 0 12px; }
+.card { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+  transition: border-color .15s, background .15s; }
+.card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.text { display: grid; gap: 2px; }
+.hint { color: var(--muted); font-size: 12px; }
+.main-switch.is-on { background: color-mix(in srgb, var(--accent) 12%, var(--card)); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.main-switch.is-unavailable { cursor: default; opacity: .75; }
+.switch { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0;
+  border-radius: 999px; background: var(--off); cursor: pointer; transition: background .18s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .18s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(16px); }
+.switch:disabled { opacity: .5; cursor: default; }
+.switch:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.shortcut { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; color: var(--muted); }
+.plus { margin: 0 2px; }
+kbd { display: inline-block; min-width: 22px; padding: 2px 6px; text-align: center; border-radius: 6px;
+  background: var(--card); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--text);
+  font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;
+  padding: 10px 16px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+footer strong { color: var(--text); font-weight: 600; }
+nav { display: flex; gap: 10px; }
+a { color: var(--accent-strong); text-decoration: none; font-weight: 500; }
+a:hover { text-decoration: underline; }
+@media (prefers-color-scheme: dark) { a { color: var(--accent); } }

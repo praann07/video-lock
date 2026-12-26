@@ -1,18 +1,24 @@
 const MSG = '__videoLock';
 const lock = document.getElementById('lock');
+const lockCard = document.getElementById('lockCard');
+const lockTitle = document.getElementById('lockTitle');
 const status = document.getElementById('status');
 const line = document.getElementById('line');
 let tabId;
 
 function show(state) {
+  lockCard.classList.toggle('is-on', Boolean(state && state.on));
+  lockCard.classList.toggle('is-unavailable', !state);
+  lock.disabled = !state;
   if (!state) {
-    status.textContent = 'Not available on this page. If it is a video page, reload it.';
-    lock.disabled = true;
+    lock.checked = false;
+    lockTitle.textContent = 'Not available here';
+    status.textContent = 'Open a video page. If it was open before you installed Video Lock, reload it.';
     return;
   }
-  status.textContent = state.on ? 'On: shades and pop-ups are removed.' : 'Off.';
-  lock.textContent = state.on ? 'Turn off' : 'Turn on';
-  lock.disabled = false;
+  lock.checked = state.on;
+  lockTitle.textContent = state.on ? 'On for this tab' : 'Off on this tab';
+  status.textContent = state.on ? 'Shades and pop-ups are removed.' : 'Turn on to clear the video.';
 }
 
 const ask = message =>
@@ -23,7 +29,7 @@ chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
   show(tabId === undefined ? undefined : await ask({ [MSG]: 'get' }));
 });
 
-lock.addEventListener('click', async () => {
+lock.addEventListener('change', async () => {
   lock.disabled = true;
   const state = await ask({ [MSG]: 'flip' });
   if (state) chrome.tabs.sendMessage(tabId, { [MSG]: 'state', on: state.on }).catch(() => {});

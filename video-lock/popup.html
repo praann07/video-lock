@@ -7,32 +7,43 @@
 </head>
 <body>
   <header>
-    <img src="icons/icon-48.png" alt="" width="28" height="28">
-    <h1>Video Lock</h1>
+    <img src="icons/icon-48.png" alt="" width="32" height="32">
+    <div>
+      <h1>Video Lock</h1>
+      <p class="sub">Clear videos, no shade or pop-ups</p>
+    </div>
   </header>
 
-  <section class="row">
-    <div>
-      <strong>Lock this tab</strong>
-      <p id="status">Checking this tab…</p>
-    </div>
-    <button id="lock" type="button" disabled>Turn on</button>
-  </section>
-
-  <section class="row">
-    <label for="line">
-      <strong>Show the progress line</strong>
-      <p>Turn off to hide the seek bar line while the lock is on. You can still click where it was to seek.</p>
+  <main>
+    <label class="card main-switch" id="lockCard">
+      <span class="text">
+        <strong id="lockTitle">Off on this tab</strong>
+        <span id="status" class="hint">Checking this tab…</span>
+      </span>
+      <input id="lock" type="checkbox" role="switch" class="switch" disabled>
     </label>
-    <input id="line" type="checkbox" role="switch" checked>
-  </section>
 
-  <p class="tip">Shortcut: <kbd>Alt</kbd> + <kbd>V</kbd> on any video page.</p>
+    <label class="card">
+      <span class="text">
+        <strong>Show the progress line</strong>
+        <span class="hint">Off hides the seek line while locked. You can still click where it was.</span>
+      </span>
+      <input id="line" type="checkbox" role="switch" class="switch" checked>
+    </label>
+
+    <div class="shortcut">
+      <span>Shortcut</span>
+      <span><kbd>Alt</kbd> <span class="plus">+</span> <kbd>V</kbd></span>
+    </div>
+  </main>
 
   <footer>
-    Made by Praneeth ·
-    <a href="https://github.com/praann07" target="_blank" rel="noopener">GitHub</a> ·
-    <a href="https://github.com/praann07/video-lock" target="_blank" rel="noopener">Source and issues</a>
+    <span>Made by <strong>Praneeth</strong></span>
+    <nav>
+      <a href="https://praann07.github.io" target="_blank" rel="noopener">Website</a>
+      <a href="https://github.com/praann07" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/praann07/video-lock/issues/new/choose" target="_blank" rel="noopener">Report a site</a>
+    </nav>
   </footer>
   <script src="popup.js"></script>
 </body>
