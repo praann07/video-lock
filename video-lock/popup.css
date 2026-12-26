@@ -34,10 +34,10 @@ main { display: grid; gap: 8px; padding: 0 12px; }
 kbd { display: inline-block; min-width: 22px; padding: 2px 6px; text-align: center; border-radius: 6px;
   background: var(--card); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--text);
   font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;
-  padding: 10px 16px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+footer { display: grid; gap: 4px; margin-top: 8px;
+  padding: 10px 16px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 footer strong { color: var(--text); font-weight: 600; }
-nav { display: flex; gap: 10px; }
+nav { display: flex; gap: 14px; }
 a { color: var(--accent-strong); text-decoration: none; font-weight: 500; }
 a:hover { text-decoration: underline; }
 @media (prefers-color-scheme: dark) { a { color: var(--accent); } }
