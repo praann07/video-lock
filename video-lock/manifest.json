@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Video Lock",
+  "version": "1.1.0",
+  "description": "Alt+V: removes the dark shade over videos and keeps window switching from waking the player.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ]
+}

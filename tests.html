@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html><head>
+<title>Video Lock tests</title>
+<script>
+  // Stand-in for chrome.dom, which only real extensions get.
+  const closedRoots = new WeakMap();
+  window.chrome = window.chrome || {};
+  chrome.dom = { openOrClosedShadowRoot: el => closedRoots.get(el) || el.shadowRoot };
+</script>
+<script>document.write(`<script src="video-lock/content.js?${Date.now()}"><\/script>`);</script>
+<style>
+  body { margin: 0; font: 14px system-ui; }
+  #player { position: relative; width: 640px; height: 360px; overflow: hidden; }
+  video { width: 100%; height: 100%; background: #8ab; display: block; }
+  .layer { position: absolute; inset: 0; background: linear-gradient(transparent, #000); }
+  .band { position: absolute; left: 0; right: 0; height: 80px; background: linear-gradient(transparent, #000); }
+  #topbar { top: 0; }
+  #bar { bottom: 0; }
+  #track { height: 4px; margin: 8px 16px; background: rgb(255, 255, 255); }
+  .captions { position: absolute; left: 0; right: 0; bottom: 90px; text-align: center; }
+  @keyframes slide { from { transform: translateY(360px); } to { transform: none; } }
+</style></head>
+<body>
+<div id="player">
+  <video></video>
+  <div id="shade" class="layer"></div>
+  <div id="card" class="layer"><h1>Show title</h1></div>
+  <div id="late" class="layer"></div>
+  <div id="topbar" class="band"><button id="back">Back</button></div>
+  <div id="bar" class="band"><div id="track"></div><button id="play">Play</button></div>
+  <div id="subs" class="captions">Subtitle</div>
+</div>
+<pre id="out">running...</pre>
+<script>
+const $ = id => document.getElementById(id);
+const player = $('player');
+let pageMoves = 0, pageBlurs = 0;
+player.addEventListener('mousemove', () => pageMoves++);
+window.addEventListener('blur', () => pageBlurs++);
+// The fake player reacts to typing the way real ones do: it adds a shade.
+window.addEventListener('keydown', e => { if (e.key === 'k') addLayer('typed'); });
+
+function addLayer(id, animation) {
+  const el = document.createElement('div');
+  el.id = id;
+  el.className = 'layer';
+  if (animation) el.style.animation = animation;
+  player.append(el);
+  return el;
+}
+const press = init => window.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+const toggle = () => press({ altKey: true, shiftKey: true, code: 'KeyV', key: 'V' });
+const move = () => player.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const painted = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const visible = id => {
+  const el = $(id), a = el.getBoundingClientRect(), b = player.getBoundingClientRect();
+  return el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+    a.top < b.bottom - 1 && a.bottom > b.top + 1;
+};
+const background = id => getComputedStyle($(id)).backgroundImage;
+// Frames (out of those painted in `ms`) where the element was visible over the video.
+async function leakedFrames(id, ms) {
+  let leaks = 0;
+  for (const end = performance.now() + ms; performance.now() < end;) {
+    await painted();
+    if (visible(id)) leaks++;
+  }
+  return leaks;
+}
+
+const tests = [
+  ['shade already on screen is hidden when lock turns on', async () => {
+    toggle(); await painted();
+    return !visible('shade');
+  }],
+  ['page still gets mousemove, so the bar can appear', async () => {
+    pageMoves = 0; move();
+    return pageMoves === 1;
+  }],
+  ['page does not hear the window losing focus', async () => {
+    pageBlurs = 0; window.dispatchEvent(new Event('blur'));
+    return pageBlurs === 0;
+  }],
+  ['bar buttons stay visible', async () => visible('play') && visible('back')],
+  ['progress bar keeps its colour', async () =>
+    visible('track') && getComputedStyle($('track')).backgroundColor === 'rgb(255, 255, 255)'],
+  ['dark background behind the bars is removed', async () =>
+    background('bar') === 'none' && background('topbar') === 'none'],
+  ['large card without buttons is hidden', async () => !visible('card')],
+  ['overlay that gets a button later is shown again, without its shade', async () => {
+    const button = document.createElement('button');
+    button.id = 'menu';
+    $('late').append(button);
+    button.textContent = 'Menu';
+    await painted(); await painted();
+    return visible('menu') && background('late') === 'none';
+  }],
+  ['shade added by typing is never painted', async () => {
+    press({ key: 'k', code: 'KeyK' });
+    return await leakedFrames('typed', 300) === 0;
+  }],
+  ['shade sliding in from outside the video is never painted', async () => {
+    await wait(600); // let earlier scans settle
+    addLayer('slider', 'slide 600ms linear');
+    return await leakedFrames('slider', 700) === 0;
+  }],
+  ['subtitles stay visible', async () => visible('subs')],
+  ['shade inside a closed shadow DOM player is hidden', async () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'closed' });
+    closedRoots.set(host, root);
+    root.innerHTML = '<div style="position:relative;width:640px;height:360px">' +
+      '<video style="width:100%;height:100%"></video>' +
+      '<div style="position:absolute;inset:0;background:linear-gradient(transparent,#000)"></div></div>';
+    const shade = root.querySelector('div > div');
+    await wait(700);
+    const hidden = getComputedStyle(shade).opacity === '0';
+    host.remove();
+    return hidden;
+  }],
+  ['turning lock off restores the player', async () => {
+    toggle(); await painted();
+    return visible('shade') && visible('card') && background('bar') !== 'none';
+  }],
+];
+
+(async () => {
+  const lines = [];
+  for (const [name, run] of tests) lines.push(`${await run() ? 'PASS' : 'FAIL'}  ${name}`);
+  const failed = lines.filter(l => l.startsWith('FAIL')).length;
+  window.results = `${lines.join('\n')}\n${tests.length - failed}/${tests.length} passed`;
+  $('out').textContent = window.results;
+  document.title = failed ? `FAIL ${failed}` : 'PASS';
+})();
+</script>
+</body></html>
