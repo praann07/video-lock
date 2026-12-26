@@ -36,7 +36,7 @@ Bug reports, site fixes and new ideas are welcome. Start with [CONTRIBUTING.md](
 
 ## Tests
 
-Run `python -m http.server 8765 --bind 127.0.0.1` in the repository root and open `http://localhost:8765/tests.html` in Chrome. The page title shows `PASS` when every test passes.
+Run `python -m http.server 8765 --bind 127.0.0.1` in the repository root and open `http://localhost:8765/tests.html` in Chrome. The page title shows `PASS` when every test passes. The same tests run in headless Chrome on every pull request.
 
 ## Author
 

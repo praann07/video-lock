@@ -18,8 +18,4 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 &
           sleep 1
-          google-chrome --headless=new --no-sandbox --disable-gpu --window-size=1280,900 \
-            --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8765/tests.html > result.html
-          sed -n '/<pre id="out">/,/<\/pre>/p' result.html
-          grep -q ' passed' result.html
-          ! grep -q 'FAIL ' result.html
+          node .github/scripts/run-tests.mjs
