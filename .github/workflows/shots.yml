@@ -1,0 +1,19 @@
+name: Store screenshots (temporary)
+on:
+  push:
+    branches: [tmp-store-shots]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          sleep 1
+          node shots/shots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: out/

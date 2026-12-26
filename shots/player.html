@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script>
+  const pageListeners = [];
+  window.chrome = { dom: { openOrClosedShadowRoot: el => el.shadowRoot },
+    runtime: { id: 'shots', onMessage: { addListener: f => pageListeners.push(f) }, sendMessage() {} },
+    storage: { sync: { get: (d, cb) => cb({ ...d }) }, onChanged: { addListener: f => storageListeners.push(f) } } };
+  const storageListeners = [];
+  window.send = m => { let out; for (const f of pageListeners) f(m, { id: 'shots' }, v => out = v); return out; };
+  window.lockOn = () => { const s = send({ __videoLock: 'flip' }); send({ __videoLock: 'state', on: s.on }); };
+  window.hideLine = () => { for (const f of storageListeners) f({ showLine: { newValue: false } }, 'sync'); };
+</script>
+<script src="../video-lock/content.js"></script>
+<style>
+  body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: linear-gradient(160deg, #0b1220, #102a37);
+    font-family: "Inter", system-ui, sans-serif; color: #e2e8f0; }
+  #cap { margin: 0; padding: 34px 0 6px; text-align: center; font-size: 34px; font-weight: 700; letter-spacing: -.01em; }
+  #sub { margin: 0 0 24px; text-align: center; font-size: 19px; color: #94a3b8; }
+  #player { position: relative; width: 1056px; height: 594px; margin: 0 auto; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 30px 60px rgb(0 0 0 / .45); }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+  .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgb(0 0 0 / .35), rgb(0 0 0 / .8)); }
+  .info { position: absolute; inset: 0; padding: 64px 72px; color: #fff; }
+  .info small { font-size: 16px; letter-spacing: .12em; text-transform: uppercase; color: #cbd5e1; }
+  .info h2 { margin: 10px 0 8px; font-size: 48px; }
+  .info p { margin: 0; max-width: 520px; font-size: 18px; color: #e2e8f0; }
+  .controls { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; padding: 0 28px;
+    background: linear-gradient(transparent, rgb(0 0 0 / .85)); }
+  .progress-bar { position: absolute; left: 28px; right: 28px; bottom: 74px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / .35); }
+  .progress-bar i { display: block; width: 34%; height: 100%; border-radius: 3px; background: #7ee04a; }
+  .row { position: absolute; left: 28px; right: 28px; bottom: 18px; display: flex; align-items: center; gap: 26px; }
+  .row button { all: unset; width: 30px; height: 30px; display: grid; place-items: center; }
+  .row svg { width: 28px; height: 28px; fill: #fff; }
+  .time { font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+</style></head>
+<body>
+<h1 id="cap"></h1><p id="sub"></p>
+<div id="player">
+  <video poster="poster.png"></video>
+  <div class="shade"></div>
+  <div class="info"><small>Now playing</small><h2>Evening on the Lake</h2><p>Episode 4. The light fades over the water as the day ends.</p></div>
+  <div class="controls">
+    <div class="progress-bar"><i></i></div>
+    <div class="row">
+      <button aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+      <button aria-label="Back 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+      <button aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button>
+      <button aria-label="Volume"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+      <span class="time">15:18 / 45:02</span>
+      <span class="spacer"></span>
+      <button aria-label="Subtitles"><svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM11 11H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1z"/></svg></button>
+      <button aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+      <button aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+    </div>
+  </div>
+</div>
+</body></html>
