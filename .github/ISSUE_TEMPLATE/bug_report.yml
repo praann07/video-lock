@@ -1,0 +1,39 @@
+name: Bug report
+description: A site where Video Lock misses a shade, hides too much, or breaks the player
+labels: [bug]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      description: The website, and a link to a public video if there is one.
+      placeholder: https://example.com/watch/123
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131, Edge 131, Brave 1.73
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Video Lock version
+      description: Shown on chrome://extensions.
+      placeholder: 1.2.0
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected and what you saw. A screenshot helps a lot.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I reloaded the page after installing or updating Video Lock.
+        - label: The lock was on (the corner note said "Video Lock: ON").

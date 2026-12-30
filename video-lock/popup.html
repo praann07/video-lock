@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video Lock</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" alt="" width="32" height="32">
+    <div>
+      <h1>Video Lock</h1>
+      <p class="sub">Clear videos, no shade or pop-ups</p>
+    </div>
+  </header>
+
+  <main>
+    <label class="card main-switch" id="lockCard">
+      <span class="text">
+        <strong id="lockTitle">Off on this tab</strong>
+        <span id="status" class="hint">Checking this tab…</span>
+      </span>
+      <input id="lock" type="checkbox" role="switch" class="switch" disabled>
+    </label>
+
+    <label class="card">
+      <span class="text">
+        <strong>Show the progress line</strong>
+        <span class="hint">Turn off for a fully clear picture. Seeking still works.</span>
+      </span>
+      <input id="line" type="checkbox" role="switch" class="switch" checked>
+    </label>
+
+    <div class="shortcut">
+      <span>Shortcut</span>
+      <span><kbd>Alt</kbd> <span class="plus">+</span> <kbd>V</kbd></span>
+    </div>
+  </main>
+
+  <footer>
+    <span>Made by <strong>Praneeth</strong></span>
+    <nav>
+      <a href="https://praann07.github.io" target="_blank" rel="noopener">Website</a>
+      <a href="https://github.com/praann07" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/praann07/video-lock/issues/new/choose" target="_blank" rel="noopener">Report a problem</a>
+    </nav>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

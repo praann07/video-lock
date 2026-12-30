@@ -1,0 +1,15 @@
+name: Feature request
+description: An idea for Video Lock
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like it to do?
+      description: The problem you have while watching, and what would help.
+    validations:
+      required: true
+  - type: textarea
+    id: sites
+    attributes:
+      label: Sites where this matters
